@@ -47,11 +47,22 @@ jobs:
         run: printf '%s\n' "$PR_TITLE" | npx --no -- commitlint --verbose
 
       - name: 检查 Push 中新增的 Commit
-        if: >-
-          github.event_name == 'push' &&
-          github.event.before != '0000000000000000000000000000000000000000'
+        if: github.event_name == 'push' && !github.event.deleted
+        env:
+          BEFORE: ${{ github.event.before }}
+          CREATED: ${{ github.event.created }}
         run: |
-          npx --no -- commitlint \
-            --from "${{ github.event.before }}" \
-            --to "${{ github.sha }}" \
-            --verbose
+          range=(--from "$BEFORE")
+          if [[ "$CREATED" == "true" ]]; then
+            # 新分支可能包含多条提交，只豁免 GitHub 默认的根提交。
+            root=$(git rev-list --first-parent --max-parents=0 "$GITHUB_SHA")
+            range=()
+            if [[ "$(git show -s --format=%B "$root")" == "Initial commit" ]]; then
+              if [[ "$root" == "$GITHUB_SHA" ]]; then
+                echo "跳过根提交 Initial commit"
+                exit 0
+              fi
+              range=(--from "$root")
+            fi
+          fi
+          npx --no -- commitlint "${range[@]}" --to "$GITHUB_SHA" --verbose
