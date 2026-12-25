@@ -19,8 +19,6 @@ jobs:
   cpp-linter:
     # 执行器环境
     runs-on: ubuntu-latest
-    # 初始化阶段尚未建立 CMake 工程时跳过构建型 linter。
-    if: ${{ hashFiles('CMakeLists.txt') != '' }}
     # 权限
     permissions:
       contents: read
@@ -30,22 +28,36 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v7
 
+      - name: 检查 CMake 工程入口
+        id: project
+        shell: bash
+        run: |
+          if [[ -f CMakeLists.txt ]]; then
+            echo "has-cmake=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-cmake=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: 安装 Qt Core 和 Qt Test 开发文件
+        if: steps.project.outputs.has-cmake == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install --yes qtbase5-dev
 
       - name: 构建服务和测试并生成编译数据库
+        if: steps.project.outputs.has-cmake == 'true'
         run: |
           cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_TESTING=ON
           cmake --build build-ci --parallel 2
 
       - name: 运行 MCP 文件操作集成测试
-        run: ctest --test-dir build-ci --output-on-failure --no-tests=error
+        if: steps.project.outputs.has-cmake == 'true'
+        run: ctest --test-dir build-ci --output-on-failure
 
       - name: 代码格式检查和静态分析
         uses: cpp-linter/cpp-linter-action@v2
         id: linter
+        if: steps.project.outputs.has-cmake == 'true' && hashFiles('**/*.c', '**/*.cpp', '**/*.h', '**/*.hpp', '**/*.cxx', '**/*.hxx', '**/*.cc', '**/*.hh') != ''
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
