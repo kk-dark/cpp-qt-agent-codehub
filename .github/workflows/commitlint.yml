@@ -1,0 +1,51 @@
+name: commitlint
+
+on:
+  pull_request:
+    types: [opened, edited, ready_for_review, synchronize, reopened]
+    branches: [main, master, develop]
+
+  push:
+    branches: [main, master, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  commitlint:
+    name: 检查 Commit 信息
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出完整提交历史
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: 安装 commitlint
+        run: npm ci
+
+      - name: 显示版本
+        run: |
+          node --version
+          npm --version
+          npx commitlint --version
+
+      - name: 检查 Pull Request 中的所有 Commit
+        if: github.event_name == 'pull_request'
+        run: npx commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
+
+      - name: 检查 Pull Request 标题
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | npx commitlint --verbose
+
+      - name: 检查 Push 中的最后一个 Commit
+        if: github.event_name == 'push'
+        run: npx commitlint --last --verbose

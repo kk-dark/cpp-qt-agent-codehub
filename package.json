@@ -1,0 +1,30 @@
+{
+  "name": "hub-template",
+  "version": "1.0.0",
+  "description": "本仓库用于维护项目协作规范、版本控制规则和 C++/Qt 开发文档，为贡献者和自动化代理提供统一的工作约定。",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "lint:commit": "commitlint --last --verbose",
+    "changelog": "git-cliff --output CHANGELOG.md",
+    "changelog:unreleased": "git-cliff --unreleased",
+    "prepare": "husky"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kk-dark/Hub-Template.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/kk-dark/Hub-Template/issues"
+  },
+  "homepage": "https://github.com/kk-dark/Hub-Template#readme",
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7"
+  }
+}

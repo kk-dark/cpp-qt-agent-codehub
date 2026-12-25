@@ -1,0 +1,98 @@
+# Doxygen 1.18.0 配置
+# 在仓库根目录执行：doxygen Doxyfile
+
+PROJECT_NAME           = Hub-Template
+PROJECT_BRIEF          = C++/Qt 项目开发规范和公共 API 文档
+PROJECT_NUMBER         = 1.0.0
+OUTPUT_DIRECTORY       = docs/api
+CREATE_SUBDIRS         = YES
+
+OUTPUT_LANGUAGE        = Chinese
+BRIEF_MEMBER_DESC      = YES
+REPEAT_BRIEF           = YES
+JAVADOC_AUTOBRIEF      = YES
+QT_AUTOBRIEF           = YES
+MULTILINE_CPP_IS_BRIEF = NO
+
+# 只从运行时代码生成公共 API 文档。test/ 保存测试代码，不纳入 API 文档。
+INPUT                 = src
+FILE_PATTERNS         = *.h \
+                         *.hh \
+                         *.hpp \
+                         *.hxx \
+                         *.c \
+                         *.cc \
+                         *.cpp \
+                         *.cxx \
+                         *.qml
+RECURSIVE             = YES
+EXCLUDE               = test \
+                         build \
+                         third_party \
+                         thirdparty
+EXCLUDE_PATTERNS      = */moc_*.cpp \
+                         */ui_*.h \
+                         */qrc_*.cpp \
+                         */moc_*.h
+
+# 公共 API 文档默认不展开私有实现。
+EXTRACT_ALL           = NO
+EXTRACT_PRIVATE       = NO
+EXTRACT_STATIC        = NO
+HIDE_UNDOC_MEMBERS    = YES
+HIDE_UNDOC_CLASSES    = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR     = YES
+WARN_AS_ERROR         = NO
+WARN_LOGFILE          = docs/api/warnings.log
+
+# Qt 元对象宏只保留声明语义，避免把宏展开结果当作 API。
+ENABLE_PREPROCESSING  = YES
+MACRO_EXPANSION       = YES
+EXPAND_ONLY_PREDEF    = YES
+PREDEFINED            = Q_OBJECT= \
+                         Q_GADGET= \
+                         Q_NAMESPACE= \
+                         Q_ENUM(x)= \
+                         Q_ENUM_NS(x)= \
+                         Q_FLAG(x)= \
+                         Q_FLAG_NS(x)= \
+                         Q_PROPERTY(x)= \
+                         Q_CLASSINFO(x)= \
+                         Q_PLUGIN_METADATA(x)= \
+                         Q_INTERFACES(x)= \
+                         Q_MOC_INCLUDE(x)= \
+                         QML_ELEMENT= \
+                         QML_NAMED_ELEMENT(x)= \
+                         QML_SINGLETON= \
+                         Q_INVOKABLE= \
+                         Q_SIGNALS=public \
+                         Q_SLOTS=public \
+                         signals=public \
+                         slots=public
+SKIP_FUNCTION_MACROS  = YES
+
+GENERATE_HTML         = YES
+HTML_OUTPUT           = html
+GENERATE_TREEVIEW     = YES
+DISABLE_INDEX         = NO
+
+GENERATE_LATEX        = NO
+GENERATE_XML          = YES
+XML_OUTPUT            = xml
+XML_PROGRAMLISTING    = NO
+
+# Graphviz 可用时生成类图和依赖图。没有 dot 时仍可生成普通 HTML 文档。
+HAVE_DOT              = YES
+DOT_PATH              =
+UML_LOOK              = NO
+CALL_GRAPH            = NO
+CALLER_GRAPH          = NO
+DOT_IMAGE_FORMAT      = svg
+INTERACTIVE_SVG       = NO
+
+SOURCE_BROWSER        = NO
+REFERENCED_BY_RELATION = YES
+REFERENCES_RELATION   = YES
+FULL_PATH_NAMES       = NO
+STRIP_FROM_PATH       = .

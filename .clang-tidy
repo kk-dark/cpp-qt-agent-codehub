@@ -1,0 +1,33 @@
+Checks:
+  # 低风险：语义明确，适合直接作为 CI 门禁。
+  - '-*'                                        # 所有目标：清空默认集合，从本文件明确列出的规则开始。
+  - 'clang-analyzer-core.*'                     # 核心缺陷：检查空指针、除法为零、未初始化值和无效调用。
+  - bugprone-unused-raii                        # RAII 生命周期：检查创建后立即丢弃的资源管理对象。
+  - modernize-use-nullptr                       # C++17 指针：用 nullptr 替代整数零或 NULL。
+  - modernize-use-override                      # 多态接口：检查覆盖虚函数的成员函数是否标记 override。
+  - readability-container-size-empty            # 容器判空：检查可以直接使用 empty() 表达的 size 比较。
+  - readability-delete-null-pointer             # 资源释放：检查 delete 前多余的空指针判断。
+  - readability-simplify-boolean-expr           # 布尔逻辑：检查与 true、false 比较等确定可简化的表达式。
+
+  # 中风险：适合经过项目样例验证后逐项启用。
+  - bugprone-use-after-move                     # 移动语义：检查对象移动后仍被使用，Qt 容器和回调需逐例确认。
+  - modernize-use-using                         # 类型别名：用 using 替代 typedef，需确认旧 API 和生成代码兼容性。
+  - modernize-avoid-c-style-cast                # 类型转换：提示使用 C++ 显式转换，底层 Qt 或平台代码需人工复核。
+  - modernize-make-unique                       # 独占所有权：提示使用 make_unique，不适用于 QObject 父子所有权。
+  - modernize-make-shared                       # 共享所有权：提示使用 make_shared，不适用于 Qt 专属所有权模型。
+  - readability-avoid-const-params-in-decls     # API 声明：去除按值形参的顶层 const，需考虑公共头文件兼容性。
+  - google-explicit-constructor                 # 构造函数：检查可能造成隐式转换的单参数构造函数。
+  - cppcoreguidelines-virtual-class-destructor  # 多态基类：检查虚析构函数，需排除 Qt 特殊生命周期类型。
+  - misc-use-anonymous-namespace                # 文件内实现：提示用未命名命名空间替代 static，需避开生成代码边界。
+  - misc-definitions-in-headers                 # 头文件：检查可能造成重复定义的实现，需结合模板和 inline 规则复核。
+
+  # 高风险：默认关闭，容易与 Qt、ABI、平台层或项目风格发生冲突。
+  # - bugprone-*                                  # 全部 bugprone 检查：包含主观性较强的参数、异常和宏诊断。
+  # - performance-*                               # 全部性能检查：可能误判 Qt 隐式共享和公共 ABI 设计。
+  # - portability-*                               # 全部可移植性检查：平台封装代码和条件编译容易产生噪声。
+  # - cppcoreguidelines-owning-memory             # 所有权模型：容易误报 QObject parent 管理和 Qt 工厂函数。
+  # - performance-enum-size                       # 枚举布局：可能破坏 Qt 元对象枚举或公共 ABI 约定。
+  # - readability-identifier-naming               # 命名风格：与 C++ 尾下划线和 Qt m_ 成员命名规则冲突。
+  # - bugprone-easily-swappable-parameters        # 参数顺序：不同语义的可转换参数会被判断为可交换。
+  # - bugprone-exception-escape                   # 异常传播：Qt 回调、main 和标准库实现容易产生实现相关诊断。
+  # - modernize-use-trailing-return-type          # 返回类型风格：仅改变书写形式，收益不足以作为门禁。
