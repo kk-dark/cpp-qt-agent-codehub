@@ -29,14 +29,25 @@ target_compile_options(project_options
 # 查找应用入口使用的 Qt 5 Core 模块。
 find_package(Qt5 5.15 REQUIRED COMPONENTS Core)
 
+# 创建不依赖 Qt 或外部实现的纯 C++ Domain 静态库。
+add_library(domain STATIC
+    src/domain/domain.cpp
+)
+# 将公共编译设置应用到 Domain 目标。
+target_link_libraries(domain
+    PRIVATE
+        project_options
+)
+
 # 创建最小应用程序目标并接入 Qt 入口源文件。
 add_executable(codehub_app
     src/app/main.cpp
 )
-# 将公共编译设置和 Qt Core 以私有依赖链接到应用程序。
+# 将公共编译设置、Domain 库和 Qt Core 以私有依赖链接到应用程序。
 target_link_libraries(codehub_app
     PRIVATE
         project_options
+        domain
         Qt5::Core
 )
 
