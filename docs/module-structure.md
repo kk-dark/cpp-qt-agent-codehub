@@ -67,6 +67,8 @@
 │   │   └── mcp_server.cpp
 │   ├── domain/
 │   │   ├── domain.cpp
+│   │   ├── document.hpp
+│   │   ├── document.cpp
 │   │   ├── file_path.hpp
 │   │   └── file_path.cpp
 │   └── infrastructure/
@@ -143,7 +145,7 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 
 `src/` 保存产品运行时代码，按架构层组织。推荐的层次和职责见 [Qt 项目架构规范](architecture.md)。
 
-`app/main.cpp` 组装服务并处理标准输入输出。`presentation/mcp_server` 解析 JSON-RPC 和分发 MCP 请求。`domain/document_session` 管理单文档编辑状态并定义存储端口。`infrastructure/local_store` 负责读写工作目录下的 UTF-8 文本文件。
+`app/main.cpp` 组装服务并处理标准输入输出。`presentation/mcp_server` 解析 JSON-RPC 和分发 MCP 请求。`domain/document` 保存文件路径、文本内容和 dirty 状态，不执行文件系统访问。`infrastructure/local_store` 负责读写工作目录下的 UTF-8 文本文件。
 
 `test/integration/mcp_file_test.cpp` 以独立客户端启动服务，通过 MCP 调用四个文件工具，用临时目录中的真实文件验证结果。
 

@@ -1,3 +1,4 @@
+#include "domain/document.hpp"
 #include "domain/file_path.hpp"
 
 #include <stdexcept>
@@ -30,6 +31,35 @@ bool same_paths_compare_equal() {
     return left == right && left != different;
 }
 
+bool new_document_stores_path_and_content() {
+    const codehub::domain::Document document(codehub::domain::FilePath("documents/readme.md"), "initial");
+    return document.path().value() == "documents/readme.md" && document.content() == "initial";
+}
+
+bool new_document_is_clean() {
+    const codehub::domain::Document document(codehub::domain::FilePath("documents/readme.md"), "initial");
+    return !document.is_dirty();
+}
+
+bool changed_document_is_dirty() {
+    codehub::domain::Document document(codehub::domain::FilePath("documents/readme.md"), "initial");
+    document.set_content("updated");
+    return document.content() == "updated" && document.is_dirty();
+}
+
+bool setting_same_content_preserves_clean_state() {
+    codehub::domain::Document document(codehub::domain::FilePath("documents/readme.md"), "initial");
+    document.set_content("initial");
+    return !document.is_dirty();
+}
+
+bool setting_same_content_preserves_dirty_state() {
+    codehub::domain::Document document(codehub::domain::FilePath("documents/readme.md"), "initial");
+    document.set_content("updated");
+    document.set_content("updated");
+    return document.is_dirty();
+}
+
 } // namespace
 
 int main() {
@@ -44,6 +74,21 @@ int main() {
     }
     if (!same_paths_compare_equal()) {
         return 4;
+    }
+    if (!new_document_stores_path_and_content()) {
+        return 5;
+    }
+    if (!new_document_is_clean()) {
+        return 6;
+    }
+    if (!changed_document_is_dirty()) {
+        return 7;
+    }
+    if (!setting_same_content_preserves_clean_state()) {
+        return 8;
+    }
+    if (!setting_same_content_preserves_dirty_state()) {
+        return 9;
     }
     return 0;
 }

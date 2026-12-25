@@ -35,6 +35,7 @@ find_package(Qt5 5.15 REQUIRED COMPONENTS Core)
 # 创建不依赖 Qt 或外部实现的纯 C++ Domain 静态库。
 add_library(domain STATIC
     src/domain/domain.cpp
+    src/domain/document.cpp
     src/domain/file_path.cpp
 )
 # 暴露 Domain 公共头文件所在的源码目录给使用者。
