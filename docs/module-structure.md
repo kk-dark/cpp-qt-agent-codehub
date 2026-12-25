@@ -37,7 +37,8 @@
 ├── docs/
 │   ├── adr.md
 │   ├── adr/
-│   │   └── 0001-separate-adr-records.md
+│   │   ├── 0001-separate-adr-records.md
+│   │   └── 0002-file-path-value-object.md
 │   ├── architecture.md
 │   ├── branching-guidelines.md
 │   ├── changelog-template.md
@@ -65,8 +66,9 @@
 │   │   ├── mcp_server.hpp
 │   │   └── mcp_server.cpp
 │   ├── domain/
-│   │   ├── document_session.hpp
-│   │   └── document_session.cpp
+│   │   ├── domain.cpp
+│   │   ├── file_path.hpp
+│   │   └── file_path.cpp
 │   └── infrastructure/
 │       ├── local_store.hpp
 │       └── local_store.cpp
