@@ -61,7 +61,7 @@ doxygen Doxyfile
 - 针对 `main` 的 Pull Request，且修改了上述路径。
 - 从 `main` 手动运行工作流。
 
-Pull Request 只构建并检查文档，不上传 Pages 构建产物。推送到 `main` 或从 `main` 手动运行工作流时，构建产物会发布到 GitHub Pages。
+Pull Request 只构建并检查文档，不上传 Pages 构建产物。仓库启用 Pages 后，推送到 `main` 或从 `main` 手动运行工作流时，构建产物会发布到 GitHub Pages。
 
 首次启用时，在仓库设置中将 **Pages → Build and deployment → Source** 设置为 **GitHub Actions**。工作流使用 `github-pages` 环境，并需要 `pages: write` 和 `id-token: write` 权限。相关配置遵循 [GitHub Pages 自定义工作流说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
 

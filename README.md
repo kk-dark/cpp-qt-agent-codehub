@@ -20,6 +20,20 @@
 - 使用 CMake 管理构建，使用测试和静态检查保障代码质量。
 - 具体业务模块、软件操作能力和 MCP 接口将在后续开发中逐步补齐。
 
+## MCP 文件操作集成测试
+
+使用 CMake 3.25 及以上版本、C++17 编译器和 Qt 5.15 的 Core、Test 模块。在已配置 Qt 5 的开发终端中执行以下命令。
+
+```powershell
+cmake -S . -B build-mcp -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH="$(qmake -query QT_INSTALL_PREFIX)"
+cmake --build build-mcp --config Release
+ctest --test-dir build-mcp -C Release --output-on-failure --no-tests=error
+```
+
+这组命令从当前 Qt 安装中查找依赖，构建服务与测试客户端，再运行跨进程测试。客户端在临时目录中执行打开、修改、保存和关闭，核对落盘内容，并验证参数错误和读写失败时的行为。
+
+手动接入 Agent 时，以 `codehub_mcp` 为 stdio 命令，传入一个专用工作目录作为唯一参数。服务可以修改该目录内已有的 UTF-8 文本文件。工具参数和错误约定见 [MCP 协议](docs/technology-stack.md#mcp-协议)。
+
 ## 文档入口
 
 - [贡献指南](CONTRIBUTING.md)

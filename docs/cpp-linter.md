@@ -97,7 +97,7 @@ clang-tidy --verify-config
 clang-tidy -p build path/to/file.cpp
 ```
 
-编译数据库能够提供 Qt 头文件路径、预处理宏和实际编译选项。没有编译数据库时，CI 通过 `extra-args: '-std=c++17'` 提供最低语言标准，不能完全代替真实目标的编译参数。
+编译数据库提供 Qt 头文件路径、预处理宏和实际编译选项。CI 在 `build-ci` 中构建服务和测试，运行 CTest，再使用同一构建目录中的 `compile_commands.json` 执行静态检查。
 
 ### 当前规则分级
 
@@ -117,7 +117,7 @@ clang-tidy -p build path/to/file.cpp
 
 - `pull_request` 的 `opened`、`synchronize` 和 `reopened` 事件；
 - `push` 到 `main`、`master` 或 `develop`；
-- 变更涉及 C/C++ 源文件、头文件、`.clang-format`、`.clang-tidy` 或本工作流文件。
+- 变更涉及 C/C++ 源文件、头文件、`CMakeLists.txt`、`.clang-format`、`.clang-tidy` 或本工作流文件。
 
 ### 当前 Action 参数
 
@@ -129,7 +129,7 @@ clang-tidy -p build path/to/file.cpp
 | `extensions` | `c,h,C,H,cpp,hpp,cc,hh,c++,h++,cxx,hxx` | 参与检查的扩展名 |
 | `style` | `file` | 从仓库中的 `.clang-format` 读取排版规则 |
 | `tidy-checks` | 空字符串 | 仅使用根目录 `.clang-tidy` 的 `Checks` 配置 |
-| `extra-args` | `-std=c++17` | 向 clang-tidy 传递 C++17 语言标准 |
+| `database` | `build-ci` | 使用 CMake 生成的编译数据库 |
 | `ignore-format` | 空字符串 | 当前没有额外的 clang-format 排除路径 |
 | `ignore-tidy` | 空字符串 | 当前没有额外的 clang-tidy 排除路径 |
 | `format-review` | `false` | 不创建 clang-format 的 PR Review |

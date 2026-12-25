@@ -1,6 +1,6 @@
 # 技术栈规范
 
-本文记录项目的技术栈基线、版本要求和依赖选择。当前仓库主要保存规范文档，尚未包含实际构建配置。项目开始实现代码后，构建文件和锁定的依赖版本必须与本文保持一致。
+本文记录项目的技术栈基线、版本要求和依赖选择。构建文件和锁定的依赖版本必须与本文保持一致。
 
 ## 基础技术栈
 
@@ -30,6 +30,17 @@
 - 需要更高语言标准时，必须在技术栈文档和构建配置中同时更新，并说明兼容性影响。
 
 ## MCP 协议
+
+`codehub_mcp` 使用 MCP `2025-06-18` 的 stdio 传输。客户端完成 `initialize` 和 `notifications/initialized` 后，通过 `tools/list` 发现工具，通过 `tools/call` 调用工具。每个进程同时编辑一份文档。
+
+| 工具 | 必填参数 | 成功时的 `structuredContent` |
+| --- | --- | --- |
+| `open_file` | `path` | `path`、`content` |
+| `modify_file` | `path`、`content` | `path`、`dirty: true` |
+| `save_file` | `path` | `path`、`saved: true`、`dirty: false` |
+| `close_file` | `path` | `path`、`closed: true` |
+
+`path` 是工作目录内已有的普通文件名，不接受子目录、绝对路径或符号链接。`content` 是替换整篇文档的 UTF-8 字符串。参数缺失或类型错误返回 JSON-RPC `-32602`。工具执行失败时 `result.isError` 为 `true`，文本错误码为 `not_open`、`already_open`、`unsaved_changes` 或 `storage_error`。保存失败保留编辑内容，未保存时拒绝关闭。
 
 - 项目如使用 MCP 协议，消息必须遵循 JSON-RPC 2.0 的请求、响应、通知、错误和标识符约定。
 - MCP 工具、资源和提示的具体语义必须遵循所采用 MCP 版本的官方规范，不得自行改变 JSON-RPC 消息字段的含义。
