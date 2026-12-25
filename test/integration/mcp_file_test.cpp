@@ -120,6 +120,15 @@ private slots:
         QVERIFY(!missing.contains("result"));
         const auto wrongType = call("modify_file", {{"path", "note.txt"}, {"content", 42}});
         QCOMPARE(wrongType["error"]["code"].toInt(), -32602);
+
+        QFile file(m_workspace.filePath("note.txt"));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        const QJsonObject target{{"path", "note.txt"}};
+        successfulCall("open_file", target);
+        const auto unknown = call("unknown_tool", target);
+        QCOMPARE(unknown["error"]["code"].toInt(), -32602);
+        QCOMPARE(successfulCall("close_file", target)["closed"], QJsonValue(true));
     }
 
     void missingFile() {

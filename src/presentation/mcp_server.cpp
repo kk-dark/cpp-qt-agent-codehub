@@ -58,9 +58,8 @@ QByteArray callTool(DocumentSession &session, const QJsonValue &id, const QJsonO
     const auto args = params["arguments"].toObject();
     const auto path = args["path"].toString().toStdString();
     const bool isModify = name == "modify_file";
-    if (!kFileTools.contains(name) || path.empty() || args.size() != (isModify ? 2 : 1) ||
-        (isModify && !args["content"].isString())) {
-        return error(id, -32602, QStringLiteral("Invalid tool or arguments"));
+    if (path.empty() || args.size() != (isModify ? 2 : 1) || (isModify && !args["content"].isString())) {
+        return error(id, -32602, QStringLiteral("Invalid tool arguments"));
     }
 
     QJsonObject fields{{"path", args["path"]}};
@@ -77,9 +76,11 @@ QByteArray callTool(DocumentSession &session, const QJsonValue &id, const QJsonO
         status = session.save(path);
         fields.insert("dirty", false);
         fields.insert("saved", true);
-    } else {
+    } else if (name == "close_file") {
         status = session.close(path);
         fields.insert("closed", true);
+    } else {
+        return error(id, -32602, QStringLiteral("Unknown tool"));
     }
 
     const bool hasFailed = status != FileResult::Success;
