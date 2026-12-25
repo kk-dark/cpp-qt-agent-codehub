@@ -2,7 +2,7 @@
 
 本文说明仓库当前的目录和文件职责。新增文件时，应放入与其用途对应的目录，并同步更新本文的目录树和说明。
 
-当前仓库以项目规范和协作配置为主，源码和测试目录尚未展开。正式开发时，运行时代码放在 `src/`，测试代码放在与 `src/` 同级的 `test/`，测试目录按源码模块组织。
+运行时代码放在 `src/`，测试代码放在与 `src/` 同级的 `test/`。当前包含 MCP 文本文件服务与跨进程集成测试。
 
 下方目录树包含后续开发预留的目录，实际不存在的目录应在对应功能开始开发时创建。
 
@@ -12,6 +12,7 @@
 .
 ├── .clang-format
 ├── .clang-tidy
+├── CMakeLists.txt
 ├── Doxyfile
 ├── cliff.toml
 ├── .nvmrc
@@ -54,14 +55,22 @@
 ├── CONTRIBUTING.md
 ├── src/
 │   ├── app/
+│   │   └── main.cpp
 │   ├── ui/
 │   ├── presentation/
+│   │   ├── mcp_server.hpp
+│   │   └── mcp_server.cpp
 │   ├── domain/
+│   │   ├── document_session.hpp
+│   │   └── document_session.cpp
 │   └── infrastructure/
+│       ├── local_store.hpp
+│       └── local_store.cpp
 ├── test/
 │   ├── unit/
 │   ├── component/
 │   └── integration/
+│       └── mcp_file_test.cpp
 ├── README.md
 └── VERSIONING.md
 ```
@@ -71,6 +80,7 @@
 | 文件 | 用途 |
 | --- | --- |
 | `.clang-format` | C++ 和 Qt 代码的统一排版配置，供本地工具、编辑器和 CI 共用。 |
+| `CMakeLists.txt` | 构建纯 C++ 的 `domain`、`codehub_mcp` 服务和可选的 Qt Test 客户端。 |
 | [.clang-tidy](../.clang-tidy) | C++17 和 Qt 业务代码的静态分析基线，每项附有适用范围。 |
 | `Doxyfile` | Doxygen 公共 C++/Qt API 文档生成配置。 |
 | `cliff.toml` | git-cliff 的提交分组和变更记录模板配置。 |
@@ -121,6 +131,10 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 ## `src/` 和 `test/`
 
 `src/` 保存产品运行时代码，按架构层组织。推荐的层次和职责见 [Qt 项目架构规范](architecture.md)。
+
+`app/main.cpp` 组装服务并处理标准输入输出。`presentation/mcp_server` 解析 JSON-RPC 和分发 MCP 请求。`domain/document_session` 管理单文档编辑状态并定义存储端口。`infrastructure/local_store` 负责读写工作目录下的 UTF-8 文本文件。
+
+`test/integration/mcp_file_test.cpp` 以独立客户端启动服务，通过 MCP 调用四个文件工具，用临时目录中的真实文件验证结果。
 
 `test/` 与 `src/` 同级，保存正式测试代码，不属于运行时模块。测试目录应按测试类型和被测源码模块组织：
 
