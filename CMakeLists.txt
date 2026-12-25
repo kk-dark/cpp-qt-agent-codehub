@@ -26,6 +26,9 @@ target_compile_options(project_options
         $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic>
 )
 
+# 启用 CTest 并提供 BUILD_TESTING 选项控制测试构建。
+include(CTest)
+
 # 查找应用入口使用的 Qt 5 Core 模块。
 find_package(Qt5 5.15 REQUIRED COMPONENTS Core)
 
@@ -60,4 +63,20 @@ if(WIN32)
             $<TARGET_FILE_DIR:codehub_app>
         VERBATIM
     )
+endif()
+
+# 仅在启用测试时创建 Domain 单元测试目标。
+if(BUILD_TESTING)
+    # 创建不依赖 GUI 或外部资源的 Domain smoke test。
+    add_executable(domain_unit_test
+        test/unit/domain_test.cpp
+    )
+    # 将项目编译设置和被测 Domain 库链接到测试目标。
+    target_link_libraries(domain_unit_test
+        PRIVATE
+            project_options
+            domain
+    )
+    # 将 Domain 单元测试注册到 CTest。
+    add_test(NAME unit_domain COMMAND domain_unit_test)
 endif()

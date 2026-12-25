@@ -72,6 +72,7 @@
 │       └── local_store.cpp
 ├── test/
 │   ├── unit/
+│   │   └── domain_test.cpp
 │   ├── component/
 │   └── integration/
 │       └── mcp_file_test.cpp
@@ -143,6 +144,8 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 `app/main.cpp` 组装服务并处理标准输入输出。`presentation/mcp_server` 解析 JSON-RPC 和分发 MCP 请求。`domain/document_session` 管理单文档编辑状态并定义存储端口。`infrastructure/local_store` 负责读写工作目录下的 UTF-8 文本文件。
 
 `test/integration/mcp_file_test.cpp` 以独立客户端启动服务，通过 MCP 调用四个文件工具，用临时目录中的真实文件验证结果。
+
+`test/unit/domain_test.cpp` 作为 Domain 单元测试 smoke test，不启动 Qt 应用，不访问数据库、网络或真实文件系统。
 
 `test/` 与 `src/` 同级，保存正式测试代码，不属于运行时模块。测试目录应按测试类型和被测源码模块组织：
 
