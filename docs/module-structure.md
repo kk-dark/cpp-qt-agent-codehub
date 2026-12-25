@@ -36,6 +36,8 @@
 │   └── pull_request_template.md
 ├── docs/
 │   ├── adr.md
+│   ├── adr/
+│   │   └── 0001-separate-adr-records.md
 │   ├── architecture.md
 │   ├── branching-guidelines.md
 │   ├── changelog-template.md
@@ -113,7 +115,8 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 
 | 文件 | 用途 |
 | --- | --- |
-| `adr.md` | 重大架构变更、关键取舍和技术选型的决策记录。 |
+| `adr.md` | ADR 文件命名、状态流转、模板和提交规范。 |
+| `adr/` | 按独立文件保存重大架构变更、关键取舍和技术选型的决策记录。 |
 | `architecture.md` | Qt 项目的分层、依赖方向、模块边界和测试约束。 |
 | `branching-guidelines.md` | 分支创建、命名、Pull Request 合并和分支删除规则。 |
 | `changelog-template.md` | 版本发布说明和附件列表的模板。 |
