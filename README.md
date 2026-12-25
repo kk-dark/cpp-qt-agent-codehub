@@ -44,8 +44,8 @@ ctest --test-dir build-mcp -C Release --output-on-failure --no-tests=error
   仓库目录和文件职责说明。
 - [分支规范](docs/branching-guidelines.md)
   分支创建、Pull Request 合并和分支维护规则。
-- [架构决策记录](docs/adr.md)
-  重大架构变更、关键取舍和技术选型的记录入口。
+- [架构决策规范](docs/adr.md)
+  重大架构变更、关键取舍和技术选型的记录规范。具体记录存放在 `docs/adr/`。
 
 ## 开发规范
 
