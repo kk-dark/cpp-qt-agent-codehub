@@ -54,6 +54,7 @@ ctest --test-dir build-mcp -C Release --output-on-failure --no-tests=error
 - [Qt 编码规范](docs/qt-coding-guidelines.md)
 - [Qt API 设计规范](docs/qt-api-design-guidelines.md)
 - [CMake 编码规范](docs/cmake-guidelines.md)
+- [测试规范](docs/testing-guidelines.md)
 - [C++ 注释规范](docs/cpp-doxygen-introduction.md)
 - [Qt 注释规范](docs/qt-doxygen-guidelines.md)
 - [Doxygen 详细参考](docs/cpp-doxygen-reference.md)

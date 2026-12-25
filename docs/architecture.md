@@ -270,6 +270,8 @@ Domain 目标不得链接 `Qt6::Widgets`、`Qt6::Quick` 或其他 GUI 模块。Q
 
 ## 9. 测试分层
 
+测试目录、文件命名和 CTest 接入的详细规则见 [测试规范](testing-guidelines.md)。
+
 | 测试层 | 测试对象 | 约束 |
 | --- | --- | --- |
 | 单元测试 | Domain 实体和服务 | 不启动 GUI、数据库或真实网络服务。 |

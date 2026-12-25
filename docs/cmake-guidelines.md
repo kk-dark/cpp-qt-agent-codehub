@@ -319,7 +319,7 @@ if(BUILD_TESTING)
 endif()
 ```
 
-测试目标应链接被测目标和测试框架，不复制生产代码源文件列表。测试目录与 `src/` 同级，具体结构见 [目录结构规范](module-structure.md)。
+测试目标应链接被测目标和测试框架，不复制生产代码源文件列表。测试目录与 `src/` 同级，具体结构和命名见 [测试规范](testing-guidelines.md) 与 [目录结构规范](module-structure.md)。
 
 ## 12. 构建命令
 
