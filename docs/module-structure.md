@@ -35,6 +35,7 @@
 │   │   └── doxygen.yml
 │   └── pull_request_template.md
 ├── docs/
+│   ├── adr.md
 │   ├── architecture.md
 │   ├── branching-guidelines.md
 │   ├── changelog-template.md
@@ -91,6 +92,7 @@
 | `package.json`、`package-lock.json` | 锁定 commitlint 工具依赖和本地检查命令。 |
 | `README.md` | 项目简介、使用说明和快速入口。 |
 | `CONTRIBUTING.md` | Issue、Commit、PR 和编码规范的入口说明。 |
+| `AGENTS.md` | Agent 执行 Issue、分支、提交、PR 和架构决策记录工作流时必须遵循的规则。 |
 | `VERSIONING.md` | 版本号和发布版本的管理规则。 |
 
 ## `.github/`
@@ -111,6 +113,7 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 
 | 文件 | 用途 |
 | --- | --- |
+| `adr.md` | 重大架构变更、关键取舍和技术选型的决策记录。 |
 | `architecture.md` | Qt 项目的分层、依赖方向、模块边界和测试约束。 |
 | `branching-guidelines.md` | 分支创建、命名、Pull Request 合并和分支删除规则。 |
 | `changelog-template.md` | 版本发布说明和附件列表的模板。 |
