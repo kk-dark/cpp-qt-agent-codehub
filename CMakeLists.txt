@@ -25,3 +25,28 @@ target_compile_options(project_options
         $<$<CXX_COMPILER_ID:MSVC>:/W4;/utf-8>
         $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic>
 )
+
+# 查找应用入口使用的 Qt 5 Core 模块。
+find_package(Qt5 5.15 REQUIRED COMPONENTS Core)
+
+# 创建最小应用程序目标并接入 Qt 入口源文件。
+add_executable(codehub_app
+    src/app/main.cpp
+)
+# 将公共编译设置和 Qt Core 以私有依赖链接到应用程序。
+target_link_libraries(codehub_app
+    PRIVATE
+        project_options
+        Qt5::Core
+)
+
+# 在 Windows 构建目录中复制应用运行所需的 Qt Core 动态库。
+if(WIN32)
+    # 构建完成后将 Qt Core 放到可执行文件旁，便于直接启动最小应用。
+    add_custom_command(TARGET codehub_app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:Qt5::Core>
+            $<TARGET_FILE_DIR:codehub_app>
+        VERBATIM
+    )
+endif()
