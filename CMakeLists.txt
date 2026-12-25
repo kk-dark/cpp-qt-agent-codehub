@@ -51,10 +51,10 @@ if(BUILD_TESTING)
     find_package(Qt5 5.15 REQUIRED COMPONENTS Test)
     # 独立客户端只通过标准输入输出调用服务。
     add_executable(mcp_file_test test/integration/mcp_file_test.cpp)
-    # 为 Qt Test 槽生成元对象代码。
-    set_target_properties(mcp_file_test PROPERTIES AUTOMOC ON)
+    # 对含 Q_OBJECT 的测试目标启用 Qt 自动处理。
+    set_target_properties(mcp_file_test PROPERTIES AUTOMOC ON AUTOUIC ON AUTORCC ON)
     # 测试客户端不链接服务端实现。
-    target_link_libraries(mcp_file_test PRIVATE project_options Qt5::Test)
+    target_link_libraries(mcp_file_test PRIVATE project_options Qt5::Core Qt5::Test)
     # 单独构建测试目标时也要生成被测程序。
     add_dependencies(mcp_file_test codehub_mcp)
     # 注册跨进程的文件操作测试。

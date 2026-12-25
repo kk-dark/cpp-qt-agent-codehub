@@ -4,6 +4,9 @@
 #include <QFileInfo>
 #include <QSaveFile>
 
+#include <optional>
+#include <string>
+
 namespace codehub {
 
 QString LocalStore::resolve(const std::string &path) const {

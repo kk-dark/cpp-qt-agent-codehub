@@ -1,5 +1,6 @@
 #include "document_session.hpp"
 
+#include <string>
 #include <utility>
 
 namespace codehub {

@@ -1,7 +1,10 @@
 #include "infrastructure/local_store.hpp"
 #include "presentation/mcp_server.hpp"
 
+#include <QByteArray>
 #include <QCoreApplication>
+#include <QDir>
+#include <QStringList>
 
 #include <iostream>
 #include <string>

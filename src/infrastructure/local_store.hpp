@@ -3,6 +3,10 @@
 #include "domain/document_session.hpp"
 
 #include <QDir>
+#include <QString>
+
+#include <optional>
+#include <string>
 
 namespace codehub {
 
