@@ -108,10 +108,39 @@ private slots:
         QVERIFY(file.open(QIODevice::ReadOnly));
         QCOMPARE(file.readAll(), edited.toUtf8());
         file.close();
+    }
 
-        const auto closed = successfulCall("close_file", target);
-        QCOMPARE(closed["closed"], QJsonValue(true));
-        checkToolError(call("close_file", target), QStringLiteral("not_open"));
+    void closeFile() {
+        const auto tools = request("tools/list", {}).value("result")["tools"].toArray();
+        QJsonObject closeTool;
+        for (const auto &tool : tools) {
+            if (tool["name"] == "close_file") {
+                closeTool = tool.toObject();
+            }
+        }
+        QVERIFY(!closeTool.isEmpty());
+        const auto inputSchema = closeTool.value("inputSchema").toObject();
+        QCOMPARE(inputSchema.value("required").toArray().first().toString(), QStringLiteral("path"));
+
+        const QJsonObject cleanTarget{{"path", "clean-close.txt"}};
+        QFile cleanFile(m_workspace.filePath("clean-close.txt"));
+        QVERIFY(cleanFile.open(QIODevice::WriteOnly));
+        QCOMPARE(cleanFile.write("clean"), 5);
+        cleanFile.close();
+        successfulCall("open_file", cleanTarget);
+        QCOMPARE(successfulCall("close_file", cleanTarget)["closed"], QJsonValue(true));
+        checkToolError(call("close_file", cleanTarget), QStringLiteral("not_open"));
+
+        const QJsonObject dirtyTarget{{"path", "dirty-close.txt"}};
+        QFile dirtyFile(m_workspace.filePath("dirty-close.txt"));
+        QVERIFY(dirtyFile.open(QIODevice::WriteOnly));
+        QCOMPARE(dirtyFile.write("before"), 6);
+        dirtyFile.close();
+        successfulCall("open_file", dirtyTarget);
+        successfulCall("modify_file", {{"path", "dirty-close.txt"}, {"content", "after"}});
+        checkToolError(call("close_file", dirtyTarget), QStringLiteral("unsaved_changes"));
+        successfulCall("save_file", dirtyTarget);
+        QCOMPARE(successfulCall("close_file", dirtyTarget)["closed"], QJsonValue(true));
     }
 
     void invalidParameters() {
@@ -160,7 +189,6 @@ private slots:
         // 使目标消失，避免依赖当前用户能否绕过只读权限。
         QVERIFY(file.remove());
         checkToolError(call("save_file", target), QStringLiteral("storage_error"));
-        checkToolError(call("close_file", target), QStringLiteral("unsaved_changes"));
         QVERIFY(file.open(QIODevice::WriteOnly));
         file.close();
         const auto saved = call("save_file", target);
