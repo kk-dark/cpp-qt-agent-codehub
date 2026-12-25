@@ -71,7 +71,9 @@ PR 正文模板：
 Closes #
 ```
 
-PR 默认由至少一名具备权限的维护者独立完成人工审核后合并。
+有合并权限的维护者可以自审并合并自己的 PR，无需另一名维护者批准。自审时请在 PR 中用 `Comment` 记录检查范围、验证结果和结论。GitHub 不允许作者对自己的 PR 提交 `Approve`。
+
+合并前请确认最新提交的必要 CI 检查全部通过，所有评审讨论均已解决。仓库默认且仅使用 **Squash and merge**，以 PR 标题生成最终提交标题。详见[分支规范](docs/branching-guidelines.md#pull-request-与合并)。
 
 ## 版本号规范
 
