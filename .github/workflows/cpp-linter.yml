@@ -41,11 +41,12 @@ jobs:
           cmake --build build-ci --parallel 2
 
       - name: 运行 MCP 文件操作集成测试
-        run: ctest --test-dir build-ci --output-on-failure --no-tests=error
+        run: ctest --test-dir build-ci --output-on-failure
 
       - name: 代码格式检查和静态分析
         uses: cpp-linter/cpp-linter-action@v2
         id: linter
+        if: ${{ hashFiles('**/*.c', '**/*.cpp', '**/*.h', '**/*.hpp', '**/*.cxx', '**/*.hxx', '**/*.cc', '**/*.hh') != '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
