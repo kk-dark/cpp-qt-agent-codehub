@@ -1,5 +1,6 @@
 #include "domain/document.hpp"
 #include "domain/file_path.hpp"
+#include "domain/result.hpp"
 
 #include <stdexcept>
 
@@ -60,6 +61,28 @@ bool setting_same_content_preserves_dirty_state() {
     return document.is_dirty();
 }
 
+bool successful_result_has_no_error() {
+    const codehub::domain::Result result = codehub::domain::Result::success();
+    return result.is_success() && !result.is_failure() && result.error().code == codehub::domain::ErrorCode::None &&
+           result.error().message.empty();
+}
+
+bool failed_result_preserves_error_code_and_message() {
+    const codehub::domain::Error error{
+        codehub::domain::ErrorCode::InvalidArgument,
+        "document path must not be empty",
+    };
+    const codehub::domain::Result result = codehub::domain::Result::failure(error);
+    return result.is_failure() && !result.is_success() &&
+           result.error().code == codehub::domain::ErrorCode::InvalidArgument &&
+           result.error().message == "document path must not be empty";
+}
+
+bool storage_error_codes_are_distinct() {
+    return codehub::domain::ErrorCode::StorageReadFailed != codehub::domain::ErrorCode::StorageWriteFailed &&
+           codehub::domain::ErrorCode::DocumentNotOpen != codehub::domain::ErrorCode::DocumentDirty;
+}
+
 } // namespace
 
 int main() {
@@ -89,6 +112,15 @@ int main() {
     }
     if (!setting_same_content_preserves_dirty_state()) {
         return 9;
+    }
+    if (!successful_result_has_no_error()) {
+        return 10;
+    }
+    if (!failed_result_preserves_error_code_and_message()) {
+        return 11;
+    }
+    if (!storage_error_codes_are_distinct()) {
+        return 12;
     }
     return 0;
 }
