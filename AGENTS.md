@@ -1,5 +1,53 @@
 # Agent 工作规则
 
+## Issue 驱动开发与 gh CLI 自动工作流
+
+所有代码、文档、配置和构建修改都必须先有对应的 GitHub Issue。没有现成 Issue 时，先使用仓库 Issue 模板创建一个最小、可验收的任务，再创建工作分支和修改文件。
+
+每个 Issue、工作分支和 Pull Request 只处理一个相互关联的目标。开始编码前先从最新的 `main` 创建分支，确认分支名称和 Issue 目标一致。实现过程中只修改当前 Issue 的范围，不把顺手优化、重构或其他需求混入当前分支。
+
+如果完成当前目标时发现了范围外的新问题或 Bug：
+
+1. 停止对该问题的顺手修改，保留当前 Issue 的边界。
+2. 记录复现条件、影响范围和相关文件。
+3. 先提交新的 Bug Issue，使用 `[Bug]` 标题和仓库 Bug 模板。
+4. 不在当前分支修复该 Bug。Bug 修复应从最新 `main` 创建独立分支，使用独立提交和 Pull Request。
+5. 如果新问题阻塞当前 Issue，说明阻塞关系并拆分任务，不通过临时改动绕过边界。
+
+完成当前 Issue 后，优先使用 `gh` CLI 自动完成 Pull Request 生命周期。以下命令组按顺序执行。
+
+```powershell
+# 确认 GitHub CLI 已登录，并确认当前分支和远程状态可用于创建 Pull Request。
+gh auth status
+git status --short --branch
+git push -u origin <工作分支>
+
+# 使用仓库 PR 模板创建 Pull Request，正文文件应包含变更简述、验证结果和 Issue 关联关系。
+gh pr create --repo kk-dark/cpp-qt-agent-codehub `
+    --base main `
+    --head <工作分支> `
+    --title "<符合 Conventional Commits 的 PR 标题>" `
+    --body-file <PR 正文文件>
+
+# 持续等待必要 CI 检查完成，避免在检查仍运行或失败时进入合并步骤。
+gh pr checks <PR 编号> --repo kk-dark/cpp-qt-agent-codehub --watch
+
+# 以 Comment 记录自审范围、验证结果和合并结论。作者不得提交 Approve。
+gh pr review <PR 编号> `
+    --repo kk-dark/cpp-qt-agent-codehub `
+    --comment `
+    --body-file <自审正文文件>
+
+# 通过仓库默认的 Squash and merge 合并，并在合并成功后删除远程工作分支。
+gh pr merge <PR 编号> `
+    --repo kk-dark/cpp-qt-agent-codehub `
+    --squash `
+    --auto `
+    --delete-branch
+```
+
+命令执行后必须核对 PR 已合并、合并提交已生成、Issue 状态符合预期，并同步本地 `main`。如果身份验证、CI、分支保护或合并队列导致命令失败，保留本地提交和远程分支，记录具体失败原因，不使用强制推送或绕过保护的方式继续。
+
 ## 修改后的版本控制流程
 
 每次完成一组逻辑完整的文件修改后，必须按以下顺序处理：
