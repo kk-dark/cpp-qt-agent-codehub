@@ -37,6 +37,7 @@ add_library(domain STATIC
     src/domain/domain.cpp
     src/domain/document.cpp
     src/domain/file_path.cpp
+    src/domain/result.cpp
 )
 # 暴露 Domain 公共头文件所在的源码目录给使用者。
 target_include_directories(domain
