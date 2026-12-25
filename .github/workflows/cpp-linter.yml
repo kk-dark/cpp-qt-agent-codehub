@@ -19,6 +19,8 @@ jobs:
   cpp-linter:
     # 执行器环境
     runs-on: ubuntu-latest
+    # 初始化阶段尚未建立 CMake 工程时跳过构建型 linter。
+    if: ${{ hashFiles('CMakeLists.txt') != '' }}
     # 权限
     permissions:
       contents: read
