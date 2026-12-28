@@ -1,10 +1,48 @@
 #include "domain/document.hpp"
 #include "domain/file_path.hpp"
+#include "domain/ports/file_storage.hpp"
 #include "domain/result.hpp"
 
 #include <stdexcept>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <utility>
 
 namespace {
+
+class MemoryFileStorage final : public codehub::domain::ports::FileStorage {
+public:
+    explicit MemoryFileStorage(std::unordered_map<std::string, std::string> initial_files, bool fail_writes = false)
+        : files_(std::move(initial_files)), fail_writes_(fail_writes) {}
+
+    codehub::domain::Result read(const codehub::domain::FilePath &path, std::string &content) const override {
+        const auto file = files_.find(path.value());
+        if (file == files_.end()) {
+            return codehub::domain::Result::failure(
+                {codehub::domain::ErrorCode::StorageReadFailed, "file could not be read"});
+        }
+
+        content = file->second;
+        return codehub::domain::Result::success();
+    }
+
+    codehub::domain::Result write(const codehub::domain::FilePath &path, std::string_view content) override {
+        if (fail_writes_) {
+            return codehub::domain::Result::failure(
+                {codehub::domain::ErrorCode::StorageWriteFailed, "file could not be written"});
+        }
+
+        files_[path.value()] = std::string(content);
+        return codehub::domain::Result::success();
+    }
+
+    [[nodiscard]] const std::string &stored_content(const std::string &path) const { return files_.at(path); }
+
+private:
+    std::unordered_map<std::string, std::string> files_;
+    bool fail_writes_;
+};
 
 bool valid_path_is_stored() {
     const codehub::domain::FilePath path("documents/readme.md");
@@ -83,6 +121,35 @@ bool storage_error_codes_are_distinct() {
            codehub::domain::ErrorCode::DocumentNotOpen != codehub::domain::ErrorCode::DocumentDirty;
 }
 
+bool file_storage_port_reads_through_memory_substitute() {
+    MemoryFileStorage storage({{"documents/readme.md", "stored content"}});
+    std::string content;
+    const codehub::domain::Result result = storage.read(codehub::domain::FilePath("documents/readme.md"), content);
+    return result.is_success() && content == "stored content";
+}
+
+bool file_storage_port_writes_through_memory_substitute() {
+    MemoryFileStorage storage({});
+    const codehub::domain::Result result =
+        storage.write(codehub::domain::FilePath("documents/readme.md"), "new content");
+    return result.is_success() && storage.stored_content("documents/readme.md") == "new content";
+}
+
+bool failed_file_storage_read_preserves_output_content() {
+    MemoryFileStorage storage({});
+    std::string content = "unchanged";
+    const codehub::domain::Result result = storage.read(codehub::domain::FilePath("documents/missing.md"), content);
+    return result.is_failure() && result.error().code == codehub::domain::ErrorCode::StorageReadFailed &&
+           content == "unchanged";
+}
+
+bool failed_file_storage_write_returns_storage_error() {
+    MemoryFileStorage storage({}, true);
+    const codehub::domain::Result result =
+        storage.write(codehub::domain::FilePath("documents/readme.md"), "new content");
+    return result.is_failure() && result.error().code == codehub::domain::ErrorCode::StorageWriteFailed;
+}
+
 } // namespace
 
 int main() {
@@ -121,6 +188,18 @@ int main() {
     }
     if (!storage_error_codes_are_distinct()) {
         return 12;
+    }
+    if (!file_storage_port_reads_through_memory_substitute()) {
+        return 13;
+    }
+    if (!file_storage_port_writes_through_memory_substitute()) {
+        return 14;
+    }
+    if (!failed_file_storage_read_preserves_output_content()) {
+        return 15;
+    }
+    if (!failed_file_storage_write_returns_storage_error()) {
+        return 16;
     }
     return 0;
 }
