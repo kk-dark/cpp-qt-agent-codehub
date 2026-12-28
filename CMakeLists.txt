@@ -76,16 +76,42 @@ endif()
 
 # 仅在启用测试时创建 Domain 单元测试目标。
 if(BUILD_TESTING)
-    # 创建不依赖 GUI 或外部资源的 Domain smoke test。
-    add_executable(domain_unit_test
-        test/unit/domain_test.cpp
+    # 为每个 Domain 模块创建独立的纯 C++ 单元测试目标，保持源码和测试文件可追溯。
+    add_executable(domain_file_path_test
+        test/unit/domain/entities/file_path_test.cpp
     )
-    # 将项目编译设置和被测 Domain 库链接到测试目标。
-    target_link_libraries(domain_unit_test
-        PRIVATE
-            project_options
-            domain
+    add_executable(domain_document_test
+        test/unit/domain/entities/document_test.cpp
     )
-    # 将 Domain 单元测试注册到 CTest。
-    add_test(NAME unit_domain COMMAND domain_unit_test)
+    add_executable(domain_result_test
+        test/unit/domain/entities/result_test.cpp
+    )
+    add_executable(domain_file_storage_test
+        test/unit/domain/ports/file_storage_test.cpp
+    )
+    add_executable(domain_open_document_test
+        test/unit/domain/use_cases/open_document_test.cpp
+    )
+
+    # 统一为 Domain 单元测试目标应用项目编译选项并链接被测库。
+    foreach(test_target IN ITEMS
+        domain_file_path_test
+        domain_document_test
+        domain_result_test
+        domain_file_storage_test
+        domain_open_document_test
+    )
+        target_link_libraries(${test_target}
+            PRIVATE
+                project_options
+                domain
+        )
+    endforeach()
+
+    # 为每个被测模块注册可直接定位失败来源的 CTest 用例。
+    add_test(NAME unit_domain_file_path COMMAND domain_file_path_test)
+    add_test(NAME unit_domain_document COMMAND domain_document_test)
+    add_test(NAME unit_domain_result COMMAND domain_result_test)
+    add_test(NAME unit_domain_file_storage COMMAND domain_file_storage_test)
+    add_test(NAME unit_domain_open_document COMMAND domain_open_document_test)
 endif()
