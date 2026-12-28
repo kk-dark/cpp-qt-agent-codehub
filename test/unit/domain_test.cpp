@@ -2,7 +2,9 @@
 #include "domain/file_path.hpp"
 #include "domain/ports/file_storage.hpp"
 #include "domain/result.hpp"
+#include "domain/use_cases/open_document.hpp"
 
+#include <cstddef>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -17,6 +19,7 @@ public:
         : files_(std::move(initial_files)), fail_writes_(fail_writes) {}
 
     codehub::domain::Result read(const codehub::domain::FilePath &path, std::string &content) const override {
+        ++read_count_;
         const auto file = files_.find(path.value());
         if (file == files_.end()) {
             return codehub::domain::Result::failure(
@@ -39,9 +42,12 @@ public:
 
     [[nodiscard]] const std::string &stored_content(const std::string &path) const { return files_.at(path); }
 
+    [[nodiscard]] std::size_t read_count() const noexcept { return read_count_; }
+
 private:
     std::unordered_map<std::string, std::string> files_;
     bool fail_writes_;
+    mutable std::size_t read_count_{0};
 };
 
 bool valid_path_is_stored() {
@@ -150,6 +156,42 @@ bool failed_file_storage_write_returns_storage_error() {
     return result.is_failure() && result.error().code == codehub::domain::ErrorCode::StorageWriteFailed;
 }
 
+bool open_document_returns_loaded_clean_document() {
+    MemoryFileStorage storage({{"documents/readme.md", "stored content"}});
+    codehub::domain::use_cases::OpenDocumentUseCase opener(storage);
+    std::optional<codehub::domain::Document> document;
+    const codehub::domain::Result result = opener.execute("documents/readme.md", document);
+    return result.is_success() && document.has_value() && document->path().value() == "documents/readme.md" &&
+           document->content() == "stored content" && !document->is_dirty();
+}
+
+bool open_document_accepts_empty_content() {
+    MemoryFileStorage storage({{"documents/empty.md", ""}});
+    codehub::domain::use_cases::OpenDocumentUseCase opener(storage);
+    std::optional<codehub::domain::Document> document;
+    const codehub::domain::Result result = opener.execute("documents/empty.md", document);
+    return result.is_success() && document.has_value() && document->content().empty() && !document->is_dirty();
+}
+
+bool open_document_rejects_empty_path_without_storage_access() {
+    MemoryFileStorage storage({{"documents/readme.md", "stored content"}});
+    codehub::domain::use_cases::OpenDocumentUseCase opener(storage);
+    std::optional<codehub::domain::Document> document;
+    const codehub::domain::Result result = opener.execute("", document);
+    return result.is_failure() && result.error().code == codehub::domain::ErrorCode::InvalidArgument &&
+           !document.has_value() && storage.read_count() == 0;
+}
+
+bool open_document_propagates_read_failure_and_clears_output() {
+    MemoryFileStorage storage({});
+    codehub::domain::use_cases::OpenDocumentUseCase opener(storage);
+    std::optional<codehub::domain::Document> document{
+        codehub::domain::Document(codehub::domain::FilePath("documents/previous.md"), "previous")};
+    const codehub::domain::Result result = opener.execute("documents/missing.md", document);
+    return result.is_failure() && result.error().code == codehub::domain::ErrorCode::StorageReadFailed &&
+           !document.has_value();
+}
+
 } // namespace
 
 int main() {
@@ -200,6 +242,18 @@ int main() {
     }
     if (!failed_file_storage_write_returns_storage_error()) {
         return 16;
+    }
+    if (!open_document_returns_loaded_clean_document()) {
+        return 17;
+    }
+    if (!open_document_accepts_empty_content()) {
+        return 18;
+    }
+    if (!open_document_rejects_empty_path_without_storage_access()) {
+        return 19;
+    }
+    if (!open_document_propagates_read_failure_and_clears_output()) {
+        return 20;
     }
     return 0;
 }
